@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, Package, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Search, Package, CheckCircle, XCircle, Loader2, Clock, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,6 +34,32 @@ const colorLabels: Record<ExteriorColor, string> = {
   'glacier-blue': 'Glacier Blue',
   'lunar-white': 'Lunar White',
   'midnight-black': 'Midnight Black',
+};
+
+const orderStatusBadge: Record<
+  Order['status'],
+  { className: string; Icon: LucideIcon; iconClassName?: string }
+> = {
+  APROVADO: { className: 'bg-green-100 text-green-700', Icon: CheckCircle },
+  REPROVADO: { className: 'bg-red-100 text-red-700', Icon: XCircle },
+  EM_ANALISE: {
+    className: 'bg-amber-100 text-amber-700',
+    Icon: Clock,
+    iconClassName: 'lucide-clock-icon w-4 h-4',
+  },
+};
+
+const OrderStatusBadge = ({ status }: { status: Order['status'] }) => {
+  const { className, Icon, iconClassName } = orderStatusBadge[status];
+  return (
+    <div
+      role="status"
+      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${className}`}
+    >
+      <Icon className={iconClassName ?? 'w-4 h-4'} />
+      {status}
+    </div>
+  );
 };
 
 const OrderLookup = () => {
@@ -145,21 +171,7 @@ const OrderLookup = () => {
                     </p>
                   </div>
                 </div>
-                <div
-                  role="status"
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${
-                    searchedOrder.status === 'APROVADO'
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
-                  }`}
-                >
-                  {searchedOrder.status === 'APROVADO' ? (
-                    <CheckCircle className="w-4 h-4" />
-                  ) : (
-                    <XCircle className="w-4 h-4" />
-                  )}
-                  {searchedOrder.status}
-                </div>
+                <OrderStatusBadge status={searchedOrder.status} />
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
